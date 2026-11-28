@@ -6,6 +6,7 @@ Generic roles for a home server.
 
 | Role | Description |
 | ---- | ----------- |
+| [`plopoyop.home_server.monit`](roles/monit/README.md) | Install monit, its web interface and a list of checks |
 | [`plopoyop.home_server.mosquitto`](roles/mosquitto/README.md) | Install and configure the Mosquitto MQTT broker from the distribution packages |
 
 Each role is independent: use only the ones you need.
