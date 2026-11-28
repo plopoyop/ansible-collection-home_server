@@ -1,0 +1,74 @@
+---
+- name: "Verify"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Check the stack services"
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: "started"
+        enabled: true
+      check_mode: true
+      register: "compose_stack_services"
+      loop: ["web", "tpl", "web-restart.timer", "web-date.timer"]
+
+    - name: "List the running containers"
+      ansible.builtin.command: "docker ps --format {{ '{{.Names}}' }}"
+      register: "compose_stack_containers"
+      changed_when: false
+
+    - name: "Read the template variable in the tpl container"
+      ansible.builtin.command: "docker exec tpl-sleeper-1 printenv HOSTNAME_FROM_TEMPLATE"
+      register: "compose_stack_tpl_env"
+      changed_when: false
+
+    - name: "Stat the stack files"
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: "compose_stack_files"
+      loop:
+        - "/opt/web/.env"
+        - "/opt/web/backups"
+        - "/opt/old"
+        - "/etc/systemd/system/old.service"
+        - "/etc/systemd/system/old-noop.timer"
+        - "/var/backups/old.tar.gz"
+
+    - name: "Read the web unit"
+      ansible.builtin.slurp:
+        src: "/etc/systemd/system/web.service"
+      register: "compose_stack_web_unit"
+
+    - name: "Read the date timer service"
+      ansible.builtin.slurp:
+        src: "/etc/systemd/system/web-date.service"
+      register: "compose_stack_date_service"
+
+    - name: "Read the root crontab"
+      ansible.builtin.command: "crontab -l"
+      register: "compose_stack_crontab"
+      changed_when: false
+      failed_when: false
+
+    - name: "Assert conditions"
+      vars:
+        files: "{{ compose_stack_files.results | items2dict(key_name='item', value_name='stat') }}"
+        web_unit: "{{ compose_stack_web_unit.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "compose_stack_services.results | selectattr('changed') | length == 0"
+          - "'web-sleeper-1' in compose_stack_containers.stdout_lines"
+          - "'tpl-sleeper-1' in compose_stack_containers.stdout_lines"
+          - "'old-sleeper-1' not in compose_stack_containers.stdout_lines"
+          - "compose_stack_tpl_env.stdout == inventory_hostname"
+          - "files['/opt/web/.env'].mode == '0600'"
+          - "files['/opt/web/backups'].mode == '0700'"
+          - "files['/opt/web/backups'].uid == 10001"
+          - "not files['/opt/old'].exists"
+          - "not files['/etc/systemd/system/old.service'].exists"
+          - "not files['/etc/systemd/system/old-noop.timer'].exists"
+          - "files['/var/backups/old.tar.gz'].exists"
+          - "'Requires=docker.service' in web_unit"
+          - "'pull --quiet' in web_unit"
+          - "'date +%%F' in (compose_stack_date_service.content | b64decode)"
+          - "'restart web containers' not in compose_stack_crontab.stdout"

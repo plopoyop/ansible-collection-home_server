@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+# compose_stack: {{ compose_stack_name }}
+[Unit]
+Description={{ item.description | default(compose_stack_name ~ ' ' ~ item.name) }}
+After={{ compose_stack_name }}.service
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ compose_stack_dir }}
+ExecStart={{ item.command | replace('%', '%%') }}

@@ -1,0 +1,51 @@
+---
+- name: "Converge"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Deploy a stack from a definition"
+      ansible.builtin.include_role:
+        name: "plopoyop.home_server.compose_stack"
+      vars:
+        compose_stack_name: "web"
+        compose_stack_pull: true
+        compose_stack_directories:
+          - "/opt/web/data"
+          - path: "/opt/web/backups"
+            owner: "10001"
+            group: "10001"
+            mode: "0700"
+        compose_stack_env:
+          SECRET: "molecule-secret"
+        compose_stack_definition:
+          services:
+            sleeper:
+              image: "mirror.gcr.io/library/busybox:1.37"
+              command: ["sh", "-c", "test \"$$SECRET\" = molecule-secret && sleep infinity"]
+              network_mode: "none"
+              environment:
+                SECRET: "${SECRET}"
+              volumes:
+                - "/opt/web/data:/data"
+        compose_stack_timers:
+          - name: "restart"
+            on_calendar: "*-*-* 04:00:00"
+            command: "/usr/bin/systemctl restart web.service"
+          - name: "date"
+            on_calendar: "hourly"
+            command: "/bin/sh -c 'date +%F > /opt/web/data/date'"
+
+    - name: "Deploy a stack from a template"
+      ansible.builtin.include_role:
+        name: "plopoyop.home_server.compose_stack"
+      vars:
+        compose_stack_name: "tpl"
+        compose_stack_template: "tpl-compose.yaml.j2"
+
+    - name: "Remove a stack"
+      ansible.builtin.include_role:
+        name: "plopoyop.home_server.compose_stack"
+      vars:
+        compose_stack_name: "old"
+        compose_stack_state: "absent"
+        compose_stack_archive: "/var/backups/old.tar.gz"

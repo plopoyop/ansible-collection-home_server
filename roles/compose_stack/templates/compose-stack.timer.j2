@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+# compose_stack: {{ compose_stack_name }}
+[Unit]
+Description={{ item.description | default(compose_stack_name ~ ' ' ~ item.name) }}
+
+[Timer]
+OnCalendar={{ item.on_calendar }}
+Persistent={{ item.persistent | default(true) | ternary('true', 'false') }}
+
+[Install]
+WantedBy=timers.target

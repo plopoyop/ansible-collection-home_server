@@ -1,0 +1,19 @@
+---
+- name: "Stop and disable the timer {{ compose_stack_timer_unit }}"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_timer_unit }}.timer"
+    state: "stopped"
+    enabled: false
+  failed_when: false
+
+- name: "Remove the units of the timer {{ compose_stack_timer_unit }}"
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ compose_stack_timer_unit }}.{{ suffix }}"
+    state: "absent"
+  loop: ["timer", "service"]
+  loop_control:
+    loop_var: "suffix"
+
+- name: "Reload systemd"
+  ansible.builtin.systemd_service:
+    daemon_reload: true

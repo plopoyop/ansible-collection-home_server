@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ compose_stack_description }}
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory={{ compose_stack_dir }}
+{% if compose_stack_pull %}
+ExecStartPre=/usr/bin/docker compose -f {{ compose_stack_file_name }} pull --quiet
+ExecReload=/usr/bin/docker compose -f {{ compose_stack_file_name }} pull --quiet
+{% endif %}
+ExecStart=/usr/bin/docker compose -f {{ compose_stack_file_name }} up -d --remove-orphans
+ExecReload=/usr/bin/docker compose -f {{ compose_stack_file_name }} up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f {{ compose_stack_file_name }} down
+
+[Install]
+WantedBy=multi-user.target
