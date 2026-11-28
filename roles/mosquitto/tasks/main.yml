@@ -1,0 +1,53 @@
+---
+- name: "Install Mosquitto"
+  ansible.builtin.apt:
+    name: "mosquitto"
+    state: "present"
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: "Configure Mosquitto"
+  ansible.builtin.template:
+    src: "mosquitto.conf.j2"
+    dest: "/etc/mosquitto/mosquitto.conf"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  notify: "Restart Mosquitto"
+
+- name: "Install the extra configuration files"
+  ansible.builtin.copy:
+    content: "{{ item.content }}"
+    dest: "/etc/mosquitto/conf.d/{{ item.name }}.conf"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  loop: "{{ mosquitto_config_files }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: "Restart Mosquitto"
+
+- name: "List the extra configuration files"
+  ansible.builtin.find:
+    paths: "/etc/mosquitto/conf.d"
+    patterns: "*.conf"
+  register: "mosquitto_installed_config_files"
+  when: "mosquitto_purge_config_files"
+
+- name: "Remove the extra configuration files not managed here"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: "absent"
+  loop: "{{ mosquitto_installed_config_files.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when:
+    - "mosquitto_purge_config_files"
+    - "item.path | basename not in mosquitto_config_files | map(attribute='name') | map('regex_replace', '$', '.conf')"
+  notify: "Restart Mosquitto"
+
+- name: "Start Mosquitto"
+  ansible.builtin.systemd_service:
+    name: "mosquitto"
+    state: "started"
+    enabled: true

@@ -1,0 +1,50 @@
+---
+argument_specs:
+  main:
+    short_description: "Install and configure the Mosquitto MQTT broker from the distribution packages"
+    options:
+      mosquitto_listeners:
+        type: "list"
+        elements: "dict"
+        description: "Listeners. Without address, a listener binds every interface."
+        options:
+          port:
+            type: "int"
+            required: true
+            description: "Listening port."
+          address:
+            type: "str"
+            description: "Bind address."
+          protocol:
+            type: "str"
+            default: "mqtt"
+            choices: ["mqtt", "websockets"]
+            description: "Listener protocol."
+      mosquitto_allow_anonymous:
+        type: "bool"
+        description: "Accept clients without credentials."
+      mosquitto_persistence:
+        type: "bool"
+        description: "Save retained messages and subscriptions to disk."
+      mosquitto_persistence_location:
+        type: "path"
+        description: "Persistence directory (trailing slash required)."
+      mosquitto_log_dest:
+        type: "str"
+        description: "log_dest value (file PATH, syslog, stdout...)."
+      mosquitto_config_files:
+        type: "list"
+        elements: "dict"
+        description: "Extra configuration files in /etc/mosquitto/conf.d (bridges, ACL, TLS listeners...)."
+        options:
+          name:
+            type: "str"
+            required: true
+            description: "File name, without the .conf extension."
+          content:
+            type: "str"
+            required: true
+            description: "File content."
+      mosquitto_purge_config_files:
+        type: "bool"
+        description: "Remove the .conf files of /etc/mosquitto/conf.d not listed in mosquitto_config_files."

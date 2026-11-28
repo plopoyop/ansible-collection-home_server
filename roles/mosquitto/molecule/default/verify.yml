@@ -1,0 +1,32 @@
+---
+- name: "Verify"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Check the service"
+      ansible.builtin.systemd_service:
+        name: "mosquitto"
+        state: "started"
+        enabled: true
+      check_mode: true
+      register: "mosquitto_service"
+
+    - name: "Check the unmanaged configuration file has been removed"
+      ansible.builtin.stat:
+        path: "/etc/mosquitto/conf.d/stale.conf"
+      register: "mosquitto_stale"
+
+    - name: "Gather facts on listening ports"
+      community.general.listen_ports_facts:
+
+    - name: "Assert conditions"
+      vars:
+        mosquitto_ports: "{{ ansible_facts.tcp_listen | map(attribute='port') | list }}"
+      ansible.builtin.assert:
+        that:
+          - "not mosquitto_service.changed"
+          - "not mosquitto_stale.stat.exists"
+          - "1883 in mosquitto_ports"
+          - "1884 in mosquitto_ports"
+          - "9001 in mosquitto_ports"
+          - "1885 not in mosquitto_ports"
