@@ -1,0 +1,80 @@
+---
+argument_specs:
+  main:
+    short_description: "Run a Docker Compose project as a systemd service"
+    description:
+      - "Requires Docker with the compose plugin."
+      - "A compose file or environment change reloads the stack (only the changed services are recreated); a unit change restarts it."
+      - "The role uses no handlers: it can be included several times in a play, once per stack."
+      - "state absent stops the stack, removes its containers, images and timers, optionally archives its directory, then removes the directory and the unit."
+    options:
+      compose_stack_name:
+        type: "str"
+        required: true
+        description: "Stack name: systemd unit, timer prefix and default directory name."
+      compose_stack_state:
+        type: "str"
+        choices: ["present", "absent"]
+        description: "Deploy or remove the stack."
+      compose_stack_definition:
+        type: "dict"
+        description: "Compose file content (services, networks, volumes...). Exactly one of compose_stack_definition and compose_stack_template is required when present."
+      compose_stack_template:
+        type: "str"
+        description: "Jinja2 template of the compose file, looked up like any template (playbook templates/ directory or absolute path)."
+      compose_stack_archive:
+        type: "path"
+        description: "When absent: tar.gz written from the stack directory before it is removed. Empty: no archive."
+      compose_stack_dir:
+        type: "path"
+        description: "Directory holding the compose file."
+      compose_stack_file_name:
+        type: "str"
+        description: "Compose file name."
+      compose_stack_owner:
+        type: "str"
+        description: "Owner of the stack directory, the compose file and, by default, the data directories."
+      compose_stack_group:
+        type: "str"
+        description: "Group of the stack directory, the compose file and, by default, the data directories."
+      compose_stack_directories:
+        type: "list"
+        elements: "raw"
+        description:
+          - "Data directories to create (bind mounts): a path, or a dict with path and optional owner, group and mode (default 0755)."
+          - "Never emptied nor chowned recursively."
+      compose_stack_env:
+        type: "dict"
+        description: "Variables written to .env (mode 0600, never shown in diffs) for ${VAR} interpolation in the compose file. Single-line values only."
+      compose_stack_description:
+        type: "str"
+        description: "systemd unit description."
+      compose_stack_pull:
+        type: "bool"
+        description: "Pull the images before each start and reload of the stack."
+      compose_stack_timers:
+        type: "list"
+        elements: "dict"
+        description:
+          - "Periodic commands run in the stack directory, as <name>-<timer>.service and .timer units (backups, restarts...)."
+          - "The timers of the stack no longer listed are removed."
+        options:
+          name:
+            type: "str"
+            required: true
+            description: "Timer name."
+          on_calendar:
+            type: "str"
+            required: true
+            description: "systemd OnCalendar expression, e.g. daily or *-*-* 04:00:00."
+          command:
+            type: "str"
+            required: true
+            description: "Command (absolute path), % is escaped. Example: /usr/bin/systemctl restart <name>.service."
+          description:
+            type: "str"
+            description: "Unit description."
+          persistent:
+            type: "bool"
+            default: true
+            description: "Run a missed occurrence at boot."

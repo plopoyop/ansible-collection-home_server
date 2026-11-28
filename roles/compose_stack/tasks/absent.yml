@@ -1,0 +1,82 @@
+---
+- name: "Look for the systemd unit"
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ compose_stack_name }}.service"
+  register: "compose_stack_unit_file"
+
+- name: "Stop and disable the systemd unit"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_name }}"
+    state: "stopped"
+    enabled: false
+  when: "compose_stack_unit_file.stat.exists"
+
+- name: "Look for the compose file"
+  ansible.builtin.stat:
+    path: "{{ compose_stack_dir }}/{{ compose_stack_file_name }}"
+  register: "compose_stack_file"
+
+# Containers down before archiving: databases are consistent once stopped.
+- name: "Remove the containers and images"
+  ansible.builtin.command:
+    cmd: "docker compose -f {{ compose_stack_file_name }} down --rmi all --remove-orphans"
+    chdir: "{{ compose_stack_dir }}"
+  when: "compose_stack_file.stat.exists"
+  changed_when: true
+
+- name: "Create the archive directory"
+  ansible.builtin.file:
+    path: "{{ compose_stack_archive | dirname }}"
+    state: "directory"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0750"
+  when: "compose_stack_archive | length > 0"
+
+- name: "Archive the stack directory"
+  community.general.archive:
+    path: "{{ compose_stack_dir }}"
+    dest: "{{ compose_stack_archive }}"
+    format: "gz"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0600"
+  when:
+    - "compose_stack_archive | length > 0"
+    - "compose_stack_file.stat.exists"
+
+- name: "List the timers of the stack"
+  ansible.builtin.find:
+    paths: "/etc/systemd/system"
+    patterns: "{{ compose_stack_name }}-*.timer"
+    contains: "^# compose_stack: {{ compose_stack_name }}$"
+  register: "compose_stack_installed_timers"
+
+- name: "Remove the timers"
+  ansible.builtin.include_tasks: "timer_absent.yml"
+  vars:
+    compose_stack_timer_unit: "{{ item.path | basename | regex_replace('\\.timer$', '') }}"
+  loop: "{{ compose_stack_installed_timers.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: "Remove the systemd unit"
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ compose_stack_name }}.service"
+    state: "absent"
+  register: "compose_stack_unit_removed"
+
+- name: "Reload systemd"  # noqa: no-handler
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: "compose_stack_unit_removed is changed"
+
+- name: "Remove the restart cron of previous versions"
+  ansible.builtin.cron:
+    name: "restart {{ compose_stack_name }} containers"
+    state: "absent"
+
+- name: "Remove the stack directory"
+  ansible.builtin.file:
+    path: "{{ compose_stack_dir }}"
+    state: "absent"

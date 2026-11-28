@@ -1,0 +1,14 @@
+---
+compose_stack_state: "present"
+compose_stack_definition: {}
+compose_stack_template: ""
+compose_stack_archive: ""
+compose_stack_dir: "/opt/{{ compose_stack_name }}"
+compose_stack_file_name: "compose.yaml"
+compose_stack_owner: "root"
+compose_stack_group: "root"
+compose_stack_directories: []
+compose_stack_env: {}
+compose_stack_description: "{{ compose_stack_name }} Docker Compose stack"
+compose_stack_pull: false
+compose_stack_timers: []

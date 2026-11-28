@@ -1,0 +1,114 @@
+---
+- name: "Check the compose file source"
+  ansible.builtin.assert:
+    that:
+      - "(compose_stack_definition | length > 0) != (compose_stack_template | length > 0)"
+    fail_msg: "Set exactly one of compose_stack_definition and compose_stack_template."
+    quiet: true
+
+- name: "Create the stack directory"
+  ansible.builtin.file:
+    path: "{{ compose_stack_dir }}"
+    state: "directory"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0755"
+
+- name: "Create the data directories"
+  ansible.builtin.file:
+    path: "{{ item.path | default(item) }}"
+    state: "directory"
+    owner: "{{ item.owner | default(compose_stack_owner) }}"
+    group: "{{ item.group | default(compose_stack_group) }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop: "{{ compose_stack_directories }}"
+  loop_control:
+    label: "{{ item.path | default(item) }}"
+
+- name: "Write the compose file"
+  ansible.builtin.copy:
+    content: "{{ compose_stack_definition | ansible.builtin.to_nice_yaml(indent=2, sort_keys=false) }}"
+    dest: "{{ compose_stack_dir }}/{{ compose_stack_file_name }}"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0640"
+  when: "compose_stack_definition | length > 0"
+  register: "compose_stack_file_from_definition"
+
+- name: "Write the compose file from the template"
+  ansible.builtin.template:
+    src: "{{ compose_stack_template }}"
+    dest: "{{ compose_stack_dir }}/{{ compose_stack_file_name }}"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0640"
+  when: "compose_stack_template | length > 0"
+  register: "compose_stack_file_from_template"
+
+# Kept out of the compose file so secrets never show up in --diff output.
+- name: "Write the compose environment file"
+  ansible.builtin.copy:
+    content: |
+      {% for key, value in compose_stack_env | dictsort %}
+      {{ key }}={{ value }}
+      {% endfor %}
+    dest: "{{ compose_stack_dir }}/.env"
+    owner: "{{ compose_stack_owner }}"
+    group: "{{ compose_stack_group }}"
+    mode: "0600"
+  diff: false
+  no_log: true
+  when: "compose_stack_env | length > 0"
+  register: "compose_stack_env_file"
+
+- name: "Remove the compose environment file"
+  ansible.builtin.file:
+    path: "{{ compose_stack_dir }}/.env"
+    state: "absent"
+  when: "compose_stack_env | length == 0"
+  register: "compose_stack_env_file_removed"
+
+- name: "Install the systemd unit"
+  ansible.builtin.template:
+    src: "compose-stack.service.j2"
+    dest: "/etc/systemd/system/{{ compose_stack_name }}.service"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  register: "compose_stack_unit"
+
+- name: "Remove the restart cron of previous versions"
+  ansible.builtin.cron:
+    name: "restart {{ compose_stack_name }} containers"
+    state: "absent"
+
+- name: "Configure the timers"
+  ansible.builtin.include_tasks: "timers.yml"
+
+# No handlers: they would run once, with the variables of the last stack
+# included in the play.
+- name: "Restart the stack"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_name }}"
+    state: "restarted"
+    enabled: true
+    daemon_reload: true
+  when:
+    - "compose_stack_unit is changed"
+    - "not ansible_check_mode"
+
+- name: "Reload the stack"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_name }}"
+    state: "reloaded"
+  when:
+    - "compose_stack_unit is not changed"
+    - "compose_stack_file_from_definition is changed or compose_stack_file_from_template is changed
+       or compose_stack_env_file is changed or compose_stack_env_file_removed is changed"
+
+- name: "Start the stack"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_name }}"
+    state: "started"
+    enabled: true
+  when: "not (ansible_check_mode and compose_stack_unit is changed)"

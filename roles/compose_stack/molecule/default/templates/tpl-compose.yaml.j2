@@ -1,0 +1,7 @@
+services:
+  sleeper:
+    image: "mirror.gcr.io/library/busybox:1.37"
+    command: ["sleep", "infinity"]
+    network_mode: "none"
+    environment:
+      HOSTNAME_FROM_TEMPLATE: "{{ inventory_hostname }}"

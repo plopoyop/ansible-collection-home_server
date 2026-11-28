@@ -1,0 +1,52 @@
+---
+- name: "Install the timer services"
+  ansible.builtin.template:
+    src: "compose-stack-timer.service.j2"
+    dest: "/etc/systemd/system/{{ compose_stack_name }}-{{ item.name }}.service"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  loop: "{{ compose_stack_timers }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: "compose_stack_timer_services"
+
+- name: "Install the timers"
+  ansible.builtin.template:
+    src: "compose-stack.timer.j2"
+    dest: "/etc/systemd/system/{{ compose_stack_name }}-{{ item.name }}.timer"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  loop: "{{ compose_stack_timers }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: "compose_stack_timer_units"
+
+- name: "List the timers of the stack"
+  ansible.builtin.find:
+    paths: "/etc/systemd/system"
+    patterns: "{{ compose_stack_name }}-*.timer"
+    contains: "^# compose_stack: {{ compose_stack_name }}$"
+  register: "compose_stack_installed_timers"
+
+- name: "Remove the timers no longer listed"
+  ansible.builtin.include_tasks: "timer_absent.yml"
+  vars:
+    compose_stack_timer_unit: "{{ item.path | basename | regex_replace('\\.timer$', '') }}"
+  loop: "{{ compose_stack_installed_timers.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when: "(item.path | basename) not in (compose_stack_timers | map(attribute='name') | map('regex_replace', '^', compose_stack_name ~ '-') | map('regex_replace', '$', '.timer'))"
+
+- name: "Enable and start the timers"
+  ansible.builtin.systemd_service:
+    name: "{{ compose_stack_name }}-{{ item.name }}.timer"
+    state: "{{ (compose_stack_timer_units.results[index] is changed or compose_stack_timer_services.results[index] is changed) | ternary('restarted', 'started') }}"
+    enabled: true
+    daemon_reload: "{{ compose_stack_timer_units is changed or compose_stack_timer_services is changed }}"
+  loop: "{{ compose_stack_timers }}"
+  loop_control:
+    label: "{{ item.name }}"
+    index_var: "index"
+  when: "not (ansible_check_mode and compose_stack_timer_units.results[index] is changed)"
