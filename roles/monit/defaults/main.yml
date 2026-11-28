@@ -1,0 +1,10 @@
+---
+monit_daemon_interval: 30
+monit_logfile: "/var/log/monit.log"
+monit_httpd_port: 2812
+monit_httpd_address: "localhost"
+monit_httpd_allow: ["localhost"]
+monit_mailserver: {}
+monit_alerts: []
+monit_checks: []
+monit_purge_checks: true

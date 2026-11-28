@@ -1,0 +1,59 @@
+---
+- name: "Install monit"
+  ansible.builtin.apt:
+    name: "monit"
+    state: "present"
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: "Configure monit"
+  ansible.builtin.template:
+    src: "monitrc.j2"
+    dest: "/etc/monit/monitrc"
+    owner: "root"
+    group: "root"
+    mode: "0700"
+  diff: "{{ monit_mailserver.password is not defined }}"
+  notify: "Reload monit"
+
+- name: "Install the checks"
+  ansible.builtin.template:
+    src: "check.j2"
+    dest: "/etc/monit/conf.d/{{ item.name }}"
+    owner: "root"
+    group: "root"
+    mode: "0600"
+  loop: "{{ monit_checks }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: "Reload monit"
+
+- name: "List the installed checks"
+  ansible.builtin.find:
+    paths: "/etc/monit/conf.d"
+    file_type: "file"
+  register: "monit_installed_checks"
+  when: "monit_purge_checks"
+
+- name: "Remove the checks not managed here"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: "absent"
+  loop: "{{ monit_installed_checks.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when:
+    - "monit_purge_checks"
+    - "item.path | basename not in monit_checks | map(attribute='name')"
+  notify: "Reload monit"
+
+# monit exits on reload with an invalid control file: check it first.
+- name: "Check the monit configuration"
+  ansible.builtin.command: "monit -t"
+  changed_when: false
+
+- name: "Start monit"
+  ansible.builtin.systemd_service:
+    name: "monit"
+    state: "started"
+    enabled: true

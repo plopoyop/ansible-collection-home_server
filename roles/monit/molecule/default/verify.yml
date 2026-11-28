@@ -1,0 +1,42 @@
+---
+- name: "Verify"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Check the service"
+      ansible.builtin.systemd_service:
+        name: "monit"
+        state: "started"
+        enabled: true
+      check_mode: true
+      register: "monit_service"
+
+    - name: "Check the unmanaged check has been removed"
+      ansible.builtin.stat:
+        path: "/etc/monit/conf.d/stale"
+      register: "monit_stale"
+
+    - name: "Read the monit status through the web interface"
+      ansible.builtin.command: "monit summary"
+      register: "monit_summary"
+      changed_when: false
+      retries: 5
+      delay: 3
+      until: "'passwd' in monit_summary.stdout"
+
+    - name: "Read the control file"
+      ansible.builtin.slurp:
+        src: "/etc/monit/monitrc"
+      register: "monit_monitrc"
+
+    - name: "Assert conditions"
+      vars:
+        monitrc: "{{ monit_monitrc.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "not monit_service.changed"
+          - "not monit_stale.stat.exists"
+          - "'stale' not in monit_summary.stdout"
+          - "'set mailserver smtp.example.com port 587' in monitrc"
+          - "'using tls' in monitrc"
+          - "'set alert admin@example.com' in monitrc"

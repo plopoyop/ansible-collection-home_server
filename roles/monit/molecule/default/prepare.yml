@@ -1,0 +1,16 @@
+---
+- name: "Prepare"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Create the checks directory"
+      ansible.builtin.file:
+        path: "/etc/monit/conf.d"
+        state: "directory"
+        mode: "0755"
+
+    - name: "Leave a check the role does not manage"
+      ansible.builtin.copy:
+        content: "check file stale with path /etc/hostname\n"
+        dest: "/etc/monit/conf.d/stale"
+        mode: "0600"

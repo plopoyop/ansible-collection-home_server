@@ -1,0 +1,31 @@
+# {{ ansible_managed }}
+set daemon {{ monit_daemon_interval }}
+set logfile {{ monit_logfile }}
+set statefile /var/lib/monit/state
+set idfile /var/lib/monit/id
+{% if monit_mailserver | length > 0 %}
+
+set mailserver {{ monit_mailserver.host }} port {{ monit_mailserver.port | default(25) }}
+{% if monit_mailserver.username is defined %}
+  username "{{ monit_mailserver.username }}" password "{{ monit_mailserver.password }}"
+{% endif %}
+{% if monit_mailserver.tls | default(false) %}
+  using tls
+{% endif %}
+{% if monit_mailserver.from is defined %}
+set mail-format { from: {{ monit_mailserver.from }} }
+{% endif %}
+{% endif %}
+{% for recipient in monit_alerts %}
+set alert {{ recipient }}
+{% endfor %}
+{% if monit_httpd_port | int > 0 %}
+
+set httpd port {{ monit_httpd_port }}
+  use address {{ monit_httpd_address }}
+{% for source in monit_httpd_allow %}
+  allow {{ source }}
+{% endfor %}
+{% endif %}
+
+include /etc/monit/conf.d/*
