@@ -1,0 +1,29 @@
+---
+argument_specs:
+  main:
+    short_description: "Install Jellyfin from the official apt repository"
+    options:
+      jellyfin_apt_key_url:
+        type: "str"
+        description: "Jellyfin repository signing key."
+      jellyfin_apt_key_checksum:
+        type: "str"
+        description: "Checksum of the signing key (algorithm:hash)."
+      jellyfin_apt_keyring:
+        type: "path"
+        description: "Where the signing key is stored."
+      jellyfin_apt_uri:
+        type: "str"
+        description: "Jellyfin apt repository."
+      jellyfin_apt_architectures:
+        type: "list"
+        elements: "str"
+        description: "Repository architectures (default: the host architecture)."
+      jellyfin_package_state:
+        type: "str"
+        choices: ["present", "latest"]
+        description: "Jellyfin package state."
+      jellyfin_extra_groups:
+        type: "list"
+        elements: "str"
+        description: "Groups added to the jellyfin user, e.g. video and render for hardware transcoding, or a group owning the media."

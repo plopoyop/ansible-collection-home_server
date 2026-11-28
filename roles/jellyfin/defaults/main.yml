@@ -1,0 +1,8 @@
+---
+jellyfin_apt_key_url: "https://repo.jellyfin.org/jellyfin_team.gpg.key"
+jellyfin_apt_key_checksum: "sha256:a0cde241ae297fa6f0265c0bf15ce9eb9ee97c008904a59ab367a67d59532839"
+jellyfin_apt_keyring: "/etc/apt/keyrings/jellyfin.asc"
+jellyfin_apt_uri: "https://repo.jellyfin.org/{{ ansible_facts['distribution'] | lower }}"
+jellyfin_apt_architectures: ["{{ __jellyfin_architectures[ansible_facts['architecture']] | default(ansible_facts['architecture']) }}"]
+jellyfin_package_state: "present"
+jellyfin_extra_groups: []
