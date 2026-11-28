@@ -6,6 +6,7 @@
 
 ## 🚀 New Features
 
+- feat\(monit\): add the monit role [\#2](https://github.com/plopoyop/ansible-collection-home_server/pull/2) ([plopoyop](https://github.com/plopoyop))
 - feat\(mosquitto\): add the mosquitto role [\#1](https://github.com/plopoyop/ansible-collection-home_server/pull/1) ([plopoyop](https://github.com/plopoyop))
 
 
