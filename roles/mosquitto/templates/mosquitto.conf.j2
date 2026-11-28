@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+pid_file /run/mosquitto/mosquitto.pid
+
+{% for listener in mosquitto_listeners %}
+listener {{ listener.port }}{{ (' ' ~ listener.address) if listener.address | default('') else '' }}
+protocol {{ listener.protocol | default('mqtt') }}
+{% endfor %}
+
+persistence {{ mosquitto_persistence | ternary('true', 'false') }}
+persistence_location {{ mosquitto_persistence_location }}
+log_dest {{ mosquitto_log_dest }}
+
+allow_anonymous {{ mosquitto_allow_anonymous | ternary('true', 'false') }}
+
+include_dir /etc/mosquitto/conf.d

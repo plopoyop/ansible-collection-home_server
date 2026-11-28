@@ -1,0 +1,16 @@
+---
+- name: "Prepare"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Create the configuration directory"
+      ansible.builtin.file:
+        path: "/etc/mosquitto/conf.d"
+        state: "directory"
+        mode: "0755"
+
+    - name: "Leave a configuration file the role does not manage"
+      ansible.builtin.copy:
+        content: "listener 1885\n"
+        dest: "/etc/mosquitto/conf.d/stale.conf"
+        mode: "0644"
