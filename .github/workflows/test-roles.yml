@@ -1,0 +1,71 @@
+---
+name: "Test roles"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "roles/**"
+      - ".github/workflows/test-roles.yml"
+      - ".github/workflows/test-role.yaml"
+      - ".github/scripts/changed-roles.sh"
+      - "devbox.json"
+      - "devbox.lock"
+      - "devbox.d/**"
+      - "Taskfile.yml"
+      - "prek.toml"
+  # No paths filter: roles-ok is a required check, it must always report.
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: "read"
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: "ubuntu-26.04"
+    outputs:
+      roles: "${{ steps.roles.outputs.roles }}"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "List the roles to test"
+        id: "roles"
+        env:
+          # On a pull request HEAD is the merge commit: its first parent is the base.
+          BASE: "${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event_name == 'push' && github.event.before || '' }}"
+        run: |
+          roles=$(.github/scripts/changed-roles.sh "$BASE")
+          echo "Roles to test: $roles"
+          echo "roles=$roles" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: "changes"
+    if: "needs.changes.outputs.roles != '[]'"
+    strategy:
+      fail-fast: false
+      matrix:
+        role: "${{ fromJSON(needs.changes.outputs.roles) }}"
+    uses: "./.github/workflows/test-role.yaml"
+    with:
+      role_name: "${{ matrix.role }}"
+
+  roles-ok:
+    needs: ["changes", "test"]
+    if: "always()"
+    runs-on: "ubuntu-26.04"
+    steps:
+      - name: "Check the role tests"
+        env:
+          CHANGES: "${{ needs.changes.result }}"
+          TEST: "${{ needs.test.result }}"
+        run: |
+          echo "changes=$CHANGES test=$TEST"
+          [ "$CHANGES" = "success" ] && { [ "$TEST" = "success" ] || [ "$TEST" = "skipped" ]; }

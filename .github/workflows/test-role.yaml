@@ -1,0 +1,40 @@
+---
+name: "test role"
+on:
+  workflow_call:
+    inputs:
+      role_name:
+        required: true
+        type: string
+
+permissions:
+  contents: "read"
+
+jobs:
+  test:
+    runs-on: "ubuntu-26.04"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Install devbox"
+        uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - name: "Prepare env"
+        run: "devbox run -- task prepare"
+      - name: "Run molecule test"
+        env:
+          ROLE: "${{ inputs.role_name }}"
+        run: |
+          attempts=3
+          for i in $(seq 1 "$attempts"); do
+            echo "::group::Molecule test attempt $i/$attempts ($ROLE)"
+            if devbox run -- task "test:role:$ROLE"; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "::warning::Attempt $i/$attempts failed for role $ROLE"
+            sleep 20
+          done
+          echo "::error::Molecule test failed after $attempts attempts for role $ROLE"
+          exit 1

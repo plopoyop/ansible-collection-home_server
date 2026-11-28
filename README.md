@@ -1,0 +1,43 @@
+# Ansible Collection - plopoyop.home_server
+
+Generic roles for a home server.
+
+## Roles
+
+| Role | Description |
+| ---- | ----------- |
+
+Each role is independent: use only the ones you need.
+
+## Installation
+
+```shell
+ansible-galaxy collection install plopoyop.home_server
+```
+
+Or in `requirements.yml`:
+
+```yaml
+collections:
+  - name: "plopoyop.home_server"
+```
+
+## Development
+
+Tooling is provided by [devbox](https://www.jetify.com/devbox) and
+[Task](https://taskfile.dev):
+
+```shell
+devbox shell
+task prepare           # install the prek git hooks
+task lint              # yamllint + ansible-lint
+task test:role:<role>  # molecule tests of one role (Debian 12, Debian 13, Ubuntu 24.04)
+task gen-doc:role:<role>
+```
+
+In CI, only the roles changed by a pull request are tested; a change to the
+shared tooling (devbox, Taskfile, test workflows) tests every role.
+
+## License
+
+MPL-2.0
