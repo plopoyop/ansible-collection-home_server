@@ -1,0 +1,47 @@
+---
+- name: "Install the deb822_repository module requirements"
+  ansible.builtin.apt:
+    name: "python3-debian"
+    state: "present"
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: "Install the Jellyfin repository key"
+  ansible.builtin.get_url:
+    url: "{{ jellyfin_apt_key_url }}"
+    dest: "{{ jellyfin_apt_keyring }}"
+    checksum: "{{ jellyfin_apt_key_checksum }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+
+- name: "Add the Jellyfin repository"
+  ansible.builtin.deb822_repository:
+    name: "jellyfin"
+    types: ["deb"]
+    uris: ["{{ jellyfin_apt_uri }}"]
+    suites: ["{{ ansible_facts['distribution_release'] }}"]
+    components: ["main"]
+    architectures: "{{ jellyfin_apt_architectures }}"
+    signed_by: "{{ jellyfin_apt_keyring }}"
+  register: "jellyfin_repository"
+
+- name: "Install Jellyfin"
+  ansible.builtin.apt:
+    name: "jellyfin"
+    state: "{{ jellyfin_package_state }}"
+    update_cache: "{{ jellyfin_repository is changed or jellyfin_package_state == 'latest' }}"
+
+- name: "Add the jellyfin user to the extra groups"
+  ansible.builtin.user:
+    name: "jellyfin"
+    groups: "{{ jellyfin_extra_groups }}"
+    append: true
+  when: "jellyfin_extra_groups | length > 0"
+  notify: "Restart Jellyfin"
+
+- name: "Start Jellyfin"
+  ansible.builtin.systemd_service:
+    name: "jellyfin"
+    state: "started"
+    enabled: true

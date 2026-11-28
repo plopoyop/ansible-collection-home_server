@@ -1,0 +1,33 @@
+---
+- name: "Verify"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Check the service"
+      ansible.builtin.systemd_service:
+        name: "jellyfin"
+        state: "started"
+        enabled: true
+      check_mode: true
+      register: "jellyfin_service"
+
+    - name: "Read the groups of the jellyfin user"
+      ansible.builtin.command: "id -nG jellyfin"
+      register: "jellyfin_groups"
+      changed_when: false
+
+    - name: "Wait for the web interface"
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:8096/health"
+        return_content: true
+      register: "jellyfin_health"
+      retries: 30
+      delay: 5
+      until: "jellyfin_health.status == 200"
+
+    - name: "Assert conditions"
+      ansible.builtin.assert:
+        that:
+          - "not jellyfin_service.changed"
+          - "'video' in jellyfin_groups.stdout.split()"
+          - "jellyfin_health.content == 'Healthy'"

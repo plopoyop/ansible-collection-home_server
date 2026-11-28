@@ -1,0 +1,10 @@
+---
+- name: "Converge"
+  hosts: "all"
+  gather_facts: true
+  vars:
+    jellyfin_extra_groups: ["video"]
+  tasks:
+    - name: "Import role"
+      ansible.builtin.import_role:
+        name: "plopoyop.home_server.jellyfin"
