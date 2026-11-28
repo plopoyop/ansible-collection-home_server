@@ -1,0 +1,24 @@
+---
+- name: "Converge"
+  hosts: "all"
+  gather_facts: true
+  vars:
+    monit_daemon_interval: 10
+    monit_mailserver:
+      host: "smtp.example.com"
+      port: 587
+      username: "monit"
+      password: "molecule-test"
+      tls: true
+      from: "monit@example.com"
+    monit_alerts:
+      - "admin@example.com"
+    monit_checks:
+      - name: "passwd"
+        config: |
+          check file passwd with path /etc/passwd
+            if changed checksum then alert
+  tasks:
+    - name: "Import role"
+      ansible.builtin.import_role:
+        name: "plopoyop.home_server.monit"

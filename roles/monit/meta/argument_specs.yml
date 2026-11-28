@@ -1,0 +1,69 @@
+---
+argument_specs:
+  main:
+    short_description: "Install monit, its web interface and a list of checks"
+    description:
+      - "The configuration is checked with monit -t before monit is reloaded."
+    options:
+      monit_daemon_interval:
+        type: "int"
+        description: "Seconds between two check cycles."
+      monit_logfile:
+        type: "path"
+        description: "Log file."
+      monit_httpd_port:
+        type: "int"
+        description: "Web interface port, 0 disables it. The monit CLI (monit summary...) needs it with localhost allowed."
+      monit_httpd_address:
+        type: "str"
+        description: "Web interface bind address."
+      monit_httpd_allow:
+        type: "list"
+        elements: "str"
+        description: "Hosts or networks allowed on the web interface."
+      monit_mailserver:
+        type: "dict"
+        description: "SMTP server used for the alerts; empty: no mail server."
+        options:
+          host:
+            type: "str"
+            required: true
+            description: "SMTP host."
+          port:
+            type: "int"
+            default: 25
+            description: "SMTP port."
+          username:
+            type: "str"
+            description: "SMTP user."
+          password:
+            type: "str"
+            no_log: true
+            description: "SMTP password (the monitrc diff is hidden when set)."
+          tls:
+            type: "bool"
+            default: false
+            description: "Use TLS."
+          from:
+            type: "str"
+            description: "Sender address of the alerts."
+      monit_alerts:
+        type: "list"
+        elements: "str"
+        description: "Global alert recipients (set alert), e.g. admin@example.com or 'admin@example.com not on { instance }'."
+      monit_checks:
+        type: "list"
+        elements: "dict"
+        description: "Checks, one file each in /etc/monit/conf.d."
+        options:
+          name:
+            type: "str"
+            required: true
+            description: "File name in /etc/monit/conf.d."
+          config:
+            type: "str"
+            required: true
+            description: "monit configuration (check blocks)."
+      monit_purge_checks:
+        type: "bool"
+        description: "Remove the files of /etc/monit/conf.d not listed in monit_checks."
