@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.1.1) (2026-11-29)
+
+[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.1.0...0.1.1)
+
+## ⚙️ Dependencies
+
+- fix\(ci\): update renovatebot/github-action action \(v46.3.14 → v46.3.15\) [\#6](https://github.com/plopoyop/ansible-collection-home_server/pull/6) ([plopoyop](https://github.com/plopoyop))
+
 ## [0.1.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.1.0) (2026-11-28)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/1ea216950f73e697de9ecd46d76fff1b74657f09...0.1.0)
