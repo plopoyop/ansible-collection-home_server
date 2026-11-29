@@ -3,5 +3,31 @@
   "extends": [
     "github>plopoyop/renovate-config",
     "helpers:pinGitHubActionDigests"
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "henrygd/beszel"
+      ]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "roles/beszel_agent/defaults/main.yml",
+        "roles/beszel_agent/README.md",
+        "roles/beszel_agent/molecule/default/verify.yml"
+      ],
+      "matchStrings": [
+        "beszel_agent_version:\\s*(?<quote>\")?(?<currentValue>[0-9\\.]+)\"?",
+        "'beszel-agent (?<currentValue>[0-9\\.]+)'"
+      ],
+      "depNameTemplate": "henrygd/beszel",
+      "datasourceTemplate": "github-releases"
+    }
   ]
 }

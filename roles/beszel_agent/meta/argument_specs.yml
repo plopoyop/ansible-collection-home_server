@@ -1,0 +1,36 @@
+---
+argument_specs:
+  main:
+    short_description: "Install the Beszel monitoring agent from the GitHub releases"
+    options:
+      beszel_agent_version:
+        type: "str"
+        description: "Agent version, the same as the hub."
+      beszel_agent_checksum:
+        type: "str"
+        description: "Checksum of the release archive (algorithm:hash). When empty, the controller reads the digest published on GitHub."
+      beszel_agent_github_token:
+        type: "str"
+        no_log: true
+        description: "GitHub token for the releases API (avoids the unauthenticated rate limit)."
+      beszel_agent_key:
+        type: "str"
+        required: true
+        description: "Public key of the hub, shown in the hub when adding a system."
+      beszel_agent_listen:
+        type: "str"
+        description: "Port or address the agent listens on for the hub (SSH). Empty with a hub URL and a token: outbound WebSocket connection only."
+      beszel_agent_hub_url:
+        type: "str"
+        description: "Hub URL, for the agent to connect to the hub itself (WebSocket). Set together with beszel_agent_token."
+      beszel_agent_token:
+        type: "str"
+        no_log: true
+        description: "Registration token from the hub, set together with beszel_agent_hub_url."
+      beszel_agent_extra_groups:
+        type: "list"
+        elements: "str"
+        description: "Groups added to the beszel user, e.g. docker for the container metrics, systemd-journal for the service logs, disk for S.M.A.R.T."
+      beszel_agent_env:
+        type: "dict"
+        description: "Other agent environment variables, e.g. EXTRA_FILESYSTEMS, NICS, SYSTEM_NAME."
