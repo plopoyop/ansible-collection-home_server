@@ -51,7 +51,7 @@ argument_specs:
         description: "systemd unit description."
       compose_stack_pull:
         type: "bool"
-        description: "Pull the images before each start and reload of the stack."
+        description: "Pull the images before each start and reload of the stack. A failed pull does not block the start, which falls back to the local images (registry down at boot)."
       compose_stack_timers:
         type: "list"
         elements: "dict"

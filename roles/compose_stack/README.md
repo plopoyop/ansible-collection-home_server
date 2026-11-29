@@ -159,7 +159,7 @@ compose_stack_owner: root
 
 ### compose_stack_pull
 
-Pull the images before each start and reload of the stack.
+Pull the images before each start and reload of the stack. A failed pull does not block the start, which falls back to the local images (registry down at boot).
 
 **_Type:_** bool<br />
 

@@ -10,7 +10,7 @@ Type=oneshot
 RemainAfterExit=true
 WorkingDirectory={{ compose_stack_dir }}
 {% if compose_stack_pull %}
-ExecStartPre=/usr/bin/docker compose -f {{ compose_stack_file_name }} pull --quiet
+ExecStartPre=-/usr/bin/docker compose -f {{ compose_stack_file_name }} pull --quiet
 ExecReload=/usr/bin/docker compose -f {{ compose_stack_file_name }} pull --quiet
 {% endif %}
 ExecStart=/usr/bin/docker compose -f {{ compose_stack_file_name }} up -d --remove-orphans
