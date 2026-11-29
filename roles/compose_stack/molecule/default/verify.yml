@@ -69,6 +69,6 @@
           - "not files['/etc/systemd/system/old-noop.timer'].exists"
           - "files['/var/backups/old.tar.gz'].exists"
           - "'Requires=docker.service' in web_unit"
-          - "'pull --quiet' in web_unit"
+          - "'ExecStartPre=-/usr/bin/docker compose' in web_unit"
           - "'date +%%F' in (compose_stack_date_service.content | b64decode)"
           - "'restart web containers' not in compose_stack_crontab.stdout"
