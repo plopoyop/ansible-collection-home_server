@@ -1,0 +1,45 @@
+---
+- name: "Verify"
+  hosts: "all"
+  gather_facts: false
+  tasks:
+    - name: "Check the service"
+      ansible.builtin.systemd_service:
+        name: "beszel-agent"
+        state: "started"
+        enabled: true
+      check_mode: true
+      register: "beszel_agent_service"
+
+    - name: "Read the agent version"
+      ansible.builtin.command: "/usr/local/bin/beszel-agent -v"
+      register: "beszel_agent_version_output"
+      changed_when: false
+
+    - name: "Read the groups of the beszel user"
+      ansible.builtin.command: "id -nG beszel"
+      register: "beszel_agent_groups"
+      changed_when: false
+
+    - name: "Read the files"
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "/usr/local/bin/beszel-agent"
+        - "/etc/beszel-agent/env"
+      register: "beszel_agent_files"
+
+    - name: "Wait for the agent to listen for the hub"
+      ansible.builtin.wait_for:
+        port: 45876
+        timeout: 30
+
+    - name: "Assert conditions"
+      ansible.builtin.assert:
+        that:
+          - "not beszel_agent_service.changed"
+          - "beszel_agent_version_output.stdout == 'beszel-agent 0.21.2'"
+          - "'systemd-journal' in beszel_agent_groups.stdout.split()"
+          - "beszel_agent_files.results[0].stat.pw_name == 'root'"
+          - "beszel_agent_files.results[1].stat.mode == '0640'"
+          - "beszel_agent_files.results[1].stat.gr_name == 'beszel'"

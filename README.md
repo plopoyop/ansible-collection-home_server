@@ -6,6 +6,7 @@ Generic roles for a home server.
 
 | Role | Description |
 | ---- | ----------- |
+| [`plopoyop.home_server.beszel_agent`](roles/beszel_agent/README.md) | Install the Beszel monitoring agent from the GitHub releases |
 | [`plopoyop.home_server.compose_stack`](roles/compose_stack/README.md) | Run a Docker Compose project as a systemd service |
 | [`plopoyop.home_server.jellyfin`](roles/jellyfin/README.md) | Install Jellyfin from the official apt repository |
 | [`plopoyop.home_server.monit`](roles/monit/README.md) | Install monit, its web interface and a list of checks |

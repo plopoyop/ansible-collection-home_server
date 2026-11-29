@@ -1,0 +1,11 @@
+---
+__beszel_agent_architectures:
+  x86_64: "amd64"
+  aarch64: "arm64"
+  armv7l: "arm"
+__beszel_agent_archive: "beszel-agent_linux_{{ __beszel_agent_architectures[ansible_facts['architecture']] }}.tar.gz"
+__beszel_agent_download_url: "https://github.com/henrygd/beszel/releases/download/v{{ beszel_agent_version }}/{{ __beszel_agent_archive }}"
+__beszel_agent_release_api_url: "https://api.github.com/repos/henrygd/beszel/releases/tags/v{{ beszel_agent_version }}"
+__beszel_agent_binary: "/usr/local/bin/beszel-agent"
+__beszel_agent_config_dir: "/etc/beszel-agent"
+__beszel_agent_user: "beszel"

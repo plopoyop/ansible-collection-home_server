@@ -1,0 +1,28 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Beszel Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+EnvironmentFile={{ __beszel_agent_config_dir }}/env
+ExecStart={{ __beszel_agent_binary }}
+User={{ __beszel_agent_user }}
+Restart=on-failure
+RestartSec=5
+StateDirectory=beszel-agent
+
+KeyringMode=private
+LockPersonality=yes
+NoNewPrivileges=yes
+ProtectClock=yes
+ProtectHome=read-only
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RemoveIPC=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

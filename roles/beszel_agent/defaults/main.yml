@@ -1,0 +1,10 @@
+---
+beszel_agent_version: "0.21.2"
+beszel_agent_checksum: ""
+beszel_agent_github_token: ""
+beszel_agent_key: ""
+beszel_agent_listen: "45876"
+beszel_agent_hub_url: ""
+beszel_agent_token: ""
+beszel_agent_extra_groups: []
+beszel_agent_env: {}

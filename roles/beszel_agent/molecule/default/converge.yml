@@ -1,0 +1,13 @@
+---
+- name: "Converge"
+  hosts: "all"
+  gather_facts: true
+  vars:
+    beszel_agent_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINf/EcBrLNI+wTELS9GTbAPogG+ckHmganxfRWw2qNa/ molecule"
+    beszel_agent_extra_groups: ["systemd-journal"]
+    beszel_agent_env:
+      SYSTEM_NAME: "molecule"
+  tasks:
+    - name: "Import role"
+      ansible.builtin.import_role:
+        name: "plopoyop.home_server.beszel_agent"
