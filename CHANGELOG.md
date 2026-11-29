@@ -6,6 +6,7 @@
 
 ## ⚙️ Dependencies
 
+- feat\(ci\)!: Update renovatebot/github-action action \(v46.3.15 → v48.0.0\) [\#8](https://github.com/plopoyop/ansible-collection-home_server/pull/8) ([plopoyop](https://github.com/plopoyop))
 - fix\(ci\): update renovatebot/github-action action \(v46.3.14 → v46.3.15\) [\#6](https://github.com/plopoyop/ansible-collection-home_server/pull/6) ([plopoyop](https://github.com/plopoyop))
 
 ## [0.1.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.1.0) (2026-11-28)
