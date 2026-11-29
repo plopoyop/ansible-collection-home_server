@@ -4,6 +4,10 @@
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.1.0...0.1.1)
 
+## 🐛 Bug Fixes
+
+- fix\(compose\_stack\): do not block the stack start on a failed pull [\#9](https://github.com/plopoyop/ansible-collection-home_server/pull/9) ([plopoyop](https://github.com/plopoyop))
+
 ## ⚙️ Dependencies
 
 - feat\(ci\)!: Update renovatebot/github-action action \(v46.3.15 → v48.0.0\) [\#8](https://github.com/plopoyop/ansible-collection-home_server/pull/8) ([plopoyop](https://github.com/plopoyop))
