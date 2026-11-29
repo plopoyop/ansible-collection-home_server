@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.2.0) (2026-11-29)
+
+[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.1.1...0.2.0)
+
+## 🚀 New Features
+
+- feat\(beszel\_agent\): add the beszel\_agent role [\#10](https://github.com/plopoyop/ansible-collection-home_server/pull/10) ([plopoyop](https://github.com/plopoyop))
+
 ## [0.1.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.1.1) (2026-11-29)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.1.0...0.1.1)
