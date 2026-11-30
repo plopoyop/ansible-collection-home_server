@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.2.1) (2026-11-30)
+
+[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.2.0...0.2.1)
+
+## 🐛 Bug Fixes
+
+- fix\(monit\): accept an empty monit\_mailserver, add a HELO hostname option [\#12](https://github.com/plopoyop/ansible-collection-home_server/pull/12) ([plopoyop](https://github.com/plopoyop))
+
 ## [0.2.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.2.0) (2026-11-29)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.1.1...0.2.0)
