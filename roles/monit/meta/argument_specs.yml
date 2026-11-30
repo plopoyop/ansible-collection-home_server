@@ -27,8 +27,7 @@ argument_specs:
         options:
           host:
             type: "str"
-            required: true
-            description: "SMTP host."
+            description: "SMTP host, required when monit_mailserver is set."
           port:
             type: "int"
             default: 25
@@ -47,6 +46,9 @@ argument_specs:
           from:
             type: "str"
             description: "Sender address of the alerts."
+          hostname:
+            type: "str"
+            description: "Hostname sent in the SMTP HELO, e.g. the FQDN when the server refuses a short name (default: the system hostname)."
       monit_alerts:
         type: "list"
         elements: "str"

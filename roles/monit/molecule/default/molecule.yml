@@ -30,5 +30,19 @@ provisioner:
   name: ansible
   options:
     D: true
+  inventory:
+    group_vars:
+      all:
+        monit_mailserver:
+          host: "smtp.example.com"
+          port: 587
+          username: "monit"
+          password: "molecule-test"
+          tls: true
+          from: "monit@example.com"
+          hostname: "monit.example.com"
+    host_vars:
+      monit-debian12:
+        monit_mailserver: {}
 verifier:
   name: ansible
