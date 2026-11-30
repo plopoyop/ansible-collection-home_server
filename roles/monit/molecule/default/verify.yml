@@ -37,6 +37,20 @@
           - "not monit_service.changed"
           - "not monit_stale.stat.exists"
           - "'stale' not in monit_summary.stdout"
+          - "'set alert admin@example.com' in monitrc"
+
+    - name: "Assert the mail server settings"
+      vars:
+        monitrc: "{{ monit_monitrc.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
           - "'set mailserver smtp.example.com port 587' in monitrc"
           - "'using tls' in monitrc"
-          - "'set alert admin@example.com' in monitrc"
+          - "'using hostname \"monit.example.com\"' in monitrc"
+      when: "monit_mailserver | length > 0"
+
+    - name: "Assert no mail server is set"
+      ansible.builtin.assert:
+        that:
+          - "'set mailserver' not in monit_monitrc.content | b64decode"
+      when: "monit_mailserver | length == 0"

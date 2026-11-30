@@ -12,6 +12,9 @@ set mailserver {{ monit_mailserver.host }} port {{ monit_mailserver.port | defau
 {% if monit_mailserver.tls | default(false) %}
   using tls
 {% endif %}
+{% if monit_mailserver.hostname is defined %}
+  using hostname "{{ monit_mailserver.hostname }}"
+{% endif %}
 {% if monit_mailserver.from is defined %}
 set mail-format { from: {{ monit_mailserver.from }} }
 {% endif %}

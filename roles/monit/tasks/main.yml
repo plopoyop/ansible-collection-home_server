@@ -1,4 +1,11 @@
 ---
+- name: "Check the mail server settings"
+  ansible.builtin.assert:
+    that:
+      - "monit_mailserver | length == 0 or monit_mailserver.host | default('') | length > 0"
+    fail_msg: "Set monit_mailserver.host, or leave monit_mailserver empty to send no mail"
+    quiet: true
+
 - name: "Install monit"
   ansible.builtin.apt:
     name: "monit"
