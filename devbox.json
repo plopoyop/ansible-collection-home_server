@@ -6,7 +6,7 @@
     "git@2.56.1",
     "glibcLocales@2.44-57",
     "go-task@3.53.1",
-    "podman@6.1.4",
+    "podman@6.2.1",
     "prek@0.5.11",
     "python314Packages.ansible@14.6.0",
     "python314Packages.molecule@26.8.0",
