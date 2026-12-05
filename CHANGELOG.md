@@ -1,8 +1,12 @@
 # Changelog
 
-## [0.2.2](https://github.com/plopoyop/ansible-collection-home_server/tree/0.2.2) (2026-12-04)
+## [0.3.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.3.0) (2026-12-05)
 
-[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.2.1...0.2.2)
+[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.2.1...0.3.0)
+
+## 🚀 New Features
+
+- feat\(github\_binaries\): add the github\_binaries role [\#16](https://github.com/plopoyop/ansible-collection-home_server/pull/16) ([plopoyop](https://github.com/plopoyop))
 
 ## ⚙️ Dependencies
 
