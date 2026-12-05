@@ -1,0 +1,174 @@
+---
+- name: "Set the binary settings"
+  ansible.builtin.set_fact:
+    github_binaries_name: "{{ github_binaries_item.binary | default(github_binaries_item.repo | split('/') | last) }}"
+    github_binaries_version: "{{ github_binaries_item.version | default('latest') }}"
+
+- name: "Read the installed release of {{ github_binaries_name }}"
+  ansible.builtin.slurp:
+    src: "{{ github_binaries_state_dir }}/{{ github_binaries_name }}"
+  register: "github_binaries_marker"
+  failed_when: false
+
+- name: "Check the installed binary of {{ github_binaries_name }}"
+  ansible.builtin.stat:
+    path: "{{ github_binaries_install_dir }}/{{ github_binaries_name }}"
+  register: "github_binaries_installed"
+
+- name: "Set the installed release of {{ github_binaries_name }}"
+  ansible.builtin.set_fact:
+    github_binaries_installed_release: >-
+      {{ github_binaries_marker.content | b64decode | trim
+         if github_binaries_marker.content is defined and github_binaries_installed.stat.exists else '' }}
+
+# A pinned version already installed needs no call to the GitHub API.
+- name: "Install {{ github_binaries_name }}"
+  when: "github_binaries_installed_release != github_binaries_item.repo ~ '@' ~ github_binaries_version"
+  block:
+    - name: "Get the release metadata of {{ github_binaries_item.repo }}"
+      ansible.builtin.uri:
+        url: >-
+          {{ __github_binaries_api_url }}/{{ github_binaries_item.repo }}/releases/{{
+             'latest' if github_binaries_version == 'latest' else 'tags/' ~ github_binaries_version }}
+        headers: >-
+          {{ {"Accept": "application/vnd.github+json"}
+             | ansible.builtin.combine({"Authorization": "Bearer " ~ github_binaries_github_token} if github_binaries_github_token | length > 0 else {}) }}
+      register: "github_binaries_release"
+      until: "github_binaries_release is succeeded or github_binaries_release.status in [401, 403, 404]"
+      retries: 3
+      delay: 5
+      delegate_to: "localhost"
+      become: false
+      check_mode: false
+      no_log: "{{ github_binaries_github_token | length > 0 }}"
+
+    - name: "List the assets that fit the host"
+      vars:
+        github_binaries_linux_assets: >-
+          {{ github_binaries_release.json.assets | map(attribute='name')
+             | select('search', __github_binaries_os_regex)
+             | select('search', __github_binaries_arch_regex[ansible_facts['architecture']])
+             | select('search', github_binaries_item.asset_pattern | default(''))
+             | reject('search', github_binaries_item.asset_exclude | default('(?!)')) | list }}
+      ansible.builtin.set_fact:
+        github_binaries_candidates: >-
+          {{ [github_binaries_item.asset] if github_binaries_item.asset is defined else
+             (github_binaries_linux_assets | select('search', __github_binaries_archive_regex) | list)
+             + (github_binaries_linux_assets | reject('search', __github_binaries_archive_regex)
+                | reject('search', __github_binaries_unsupported_regex) | list) }}
+
+    - name: "Prefer musl builds, then bare binaries"
+      vars:
+        github_binaries_musl: "{{ github_binaries_candidates | select('search', '(?i)musl') | list }}"
+        github_binaries_preferred: "{{ github_binaries_musl if github_binaries_musl | length > 0 else github_binaries_candidates }}"
+        github_binaries_bare: "{{ github_binaries_preferred | reject('search', __github_binaries_archive_regex) | list }}"
+      ansible.builtin.set_fact:
+        github_binaries_candidates: "{{ github_binaries_bare if github_binaries_bare | length > 0 else github_binaries_preferred }}"
+
+    - name: "Check that one asset is left"
+      ansible.builtin.assert:
+        that:
+          - "github_binaries_candidates | length == 1"
+        fail_msg: >-
+          {{ github_binaries_item.repo }} {{ github_binaries_release.json.tag_name }}:
+          {{ github_binaries_candidates | length }} assets fit ({{ github_binaries_candidates | join(', ') }}),
+          set asset, asset_pattern or asset_exclude
+        quiet: true
+
+    - name: "Set the asset of {{ github_binaries_name }}"
+      ansible.builtin.set_fact:
+        github_binaries_asset: >-
+          {{ github_binaries_release.json.assets | selectattr('name', 'equalto', github_binaries_candidates | first) | first }}
+        github_binaries_release_id: "{{ github_binaries_item.repo }}@{{ github_binaries_release.json.tag_name }}"
+
+    - name: "Set the expected checksum of {{ github_binaries_asset.name }}"
+      ansible.builtin.set_fact:
+        github_binaries_checksum: "{{ github_binaries_item.checksum | default(github_binaries_asset.digest | default('', true)) }}"
+
+    - name: "Check the checksum of {{ github_binaries_asset.name }}"
+      ansible.builtin.assert:
+        that:
+          - "github_binaries_checksum | length > 0 or not github_binaries_require_checksum"
+        fail_msg: "No digest published for {{ github_binaries_asset.name }}: set its checksum or github_binaries_require_checksum: false"
+        quiet: true
+
+    # "latest" resolves to a tag: install only when it differs from the installed one.
+    - name: "Download and install {{ github_binaries_name }}"
+      when: "github_binaries_installed_release != github_binaries_release_id"
+      block:
+        - name: "Report the release to install of {{ github_binaries_name }}"
+          ansible.builtin.debug:
+            msg: "{{ github_binaries_release_id }} ({{ github_binaries_asset.name }}) would be installed"
+          changed_when: true
+          when: "ansible_check_mode"
+
+        - name: "Download and install {{ github_binaries_name }}"
+          when: "not ansible_check_mode"
+          block:
+            - name: "Create a download directory"
+              ansible.builtin.tempfile:
+                state: "directory"
+                suffix: ".github_binaries"
+              register: "github_binaries_tmp"
+
+            - name: "Download {{ github_binaries_asset.name }}"
+              ansible.builtin.get_url:
+                url: "{{ github_binaries_asset.browser_download_url }}"
+                dest: "{{ github_binaries_tmp.path }}/{{ github_binaries_asset.name }}"
+                checksum: "{{ github_binaries_checksum | default(omit, true) }}"
+                mode: "0600"
+
+            - name: "Extract {{ github_binaries_asset.name }}"
+              when: "github_binaries_asset.name is search(__github_binaries_archive_regex)"
+              block:
+                - name: "Create the extraction directory"
+                  ansible.builtin.file:
+                    path: "{{ github_binaries_tmp.path }}/extract"
+                    state: "directory"
+                    mode: "0700"
+
+                - name: "Extract {{ github_binaries_asset.name }}"
+                  ansible.builtin.unarchive:
+                    src: "{{ github_binaries_tmp.path }}/{{ github_binaries_asset.name }}"
+                    dest: "{{ github_binaries_tmp.path }}/extract"
+                    remote_src: true
+
+                - name: "Find in the archive the binary {{ github_binaries_name }}"
+                  ansible.builtin.find:
+                    paths: "{{ github_binaries_tmp.path }}/extract"
+                    patterns: "{{ github_binaries_name }}"
+                    file_type: "file"
+                    recurse: true
+                  register: "github_binaries_found"
+
+                - name: "Check that the archive holds {{ github_binaries_name }}"
+                  ansible.builtin.assert:
+                    that:
+                      - "github_binaries_found.matched == 1"
+                    fail_msg: "{{ github_binaries_found.matched }} files named {{ github_binaries_name }} in {{ github_binaries_asset.name }}, set binary"
+                    quiet: true
+
+            - name: "Install {{ github_binaries_name }}"
+              ansible.builtin.copy:
+                src: >-
+                  {{ (github_binaries_found.files | first).path if github_binaries_asset.name is search(__github_binaries_archive_regex)
+                     else github_binaries_tmp.path ~ '/' ~ github_binaries_asset.name }}
+                dest: "{{ github_binaries_install_dir }}/{{ github_binaries_name }}"
+                owner: "root"
+                group: "root"
+                mode: "0755"
+                remote_src: true
+
+            - name: "Record the installed release of {{ github_binaries_name }}"
+              ansible.builtin.copy:
+                content: "{{ github_binaries_release_id }}\n"
+                dest: "{{ github_binaries_state_dir }}/{{ github_binaries_name }}"
+                owner: "root"
+                group: "root"
+                mode: "0644"
+          always:
+            - name: "Remove the download directory"
+              ansible.builtin.file:
+                path: "{{ github_binaries_tmp.path }}"
+                state: "absent"
+              when: "github_binaries_tmp.path is defined"

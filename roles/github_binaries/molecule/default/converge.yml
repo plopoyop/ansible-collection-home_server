@@ -1,0 +1,20 @@
+---
+- name: "Converge"
+  hosts: "all"
+  gather_facts: true
+  vars:
+    github_binaries_list:
+      # Archive at the root, two builds: the pattern picks one
+      - repo: "zellij-org/zellij"
+        version: "v0.46.1"
+        asset_pattern: "no-web"
+      # Archive with a sub-directory, binary named after the command
+      - repo: "BurntSushi/ripgrep"
+        version: "16.0.0"
+        binary: "rg"
+      # Bare binary next to an archive, latest release
+      - repo: "mikefarah/yq"
+  tasks:
+    - name: "Import role"
+      ansible.builtin.import_role:
+        name: "plopoyop.home_server.github_binaries"

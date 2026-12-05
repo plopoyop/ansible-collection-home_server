@@ -1,0 +1,24 @@
+---
+- name: "Check the host architecture"
+  ansible.builtin.assert:
+    that:
+      - "ansible_facts['architecture'] in __github_binaries_arch_regex"
+    fail_msg: "Unsupported architecture, supported: {{ __github_binaries_arch_regex.keys() | join(', ') }}"
+    quiet: true
+  when: "github_binaries_list | length > 0"
+
+- name: "Create the state directory"
+  ansible.builtin.file:
+    path: "{{ github_binaries_state_dir }}"
+    state: "directory"
+    owner: "root"
+    group: "root"
+    mode: "0755"
+  when: "github_binaries_list | length > 0"
+
+- name: "Install the binaries"
+  ansible.builtin.include_tasks: "binary.yml"
+  loop: "{{ github_binaries_list }}"
+  loop_control:
+    loop_var: "github_binaries_item"
+    label: "{{ github_binaries_item.repo }}"

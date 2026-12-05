@@ -1,0 +1,55 @@
+---
+argument_specs:
+  main:
+    short_description: "Install binaries from GitHub releases, picking the asset that fits the host"
+    description:
+      - "For each repository, reads the release on GitHub and keeps the Linux assets of the host architecture (archive or bare binary, no checksum, signature or package file)."
+      - "When several assets fit, musl builds win over the others, then bare binaries over archives. If more than one is still left, set asset, asset_pattern or asset_exclude."
+      - "The installed release is recorded in github_binaries_state_dir: nothing is downloaded while it does not change."
+    options:
+      github_binaries_list:
+        type: "list"
+        elements: "dict"
+        description: >-
+          Binaries to install. Keys: repo (owner/name, required), version (release tag, default latest),
+          binary (name in the archive and of the installed file, default the repository name),
+          asset (exact asset name), asset_pattern and asset_exclude (regular expressions on the asset name),
+          checksum (algorithm:hash, default the digest published by GitHub).
+          E.g. [{repo: "zellij-org/zellij", version: "v0.46.1", asset_pattern: "no-web"}, {repo: "BurntSushi/ripgrep", binary: "rg"}].
+        options:
+          repo:
+            type: "str"
+            required: true
+            description: "GitHub repository, owner/name."
+          version:
+            type: "str"
+            default: "latest"
+            description: "Release tag, or latest."
+          binary:
+            type: "str"
+            description: "Name of the binary in the archive, and of the installed file. Defaults to the repository name."
+          asset:
+            type: "str"
+            description: "Exact asset name, skips the asset selection."
+          asset_pattern:
+            type: "str"
+            description: "Regular expression the asset name must match."
+          asset_exclude:
+            type: "str"
+            description: "Regular expression the asset name must not match."
+          checksum:
+            type: "str"
+            description: "Checksum of the asset (algorithm:hash). Defaults to the digest published by GitHub."
+      github_binaries_install_dir:
+        type: "str"
+        description: "Directory the binaries are installed in."
+      github_binaries_state_dir:
+        type: "str"
+        description: "Directory recording the installed release of each binary."
+      github_binaries_require_checksum:
+        type: "bool"
+        description: "Fail when GitHub publishes no digest for the asset and no checksum is set."
+      github_binaries_github_token:
+        type: "str"
+        no_log: true
+        description: "GitHub token for the releases API (avoids the unauthenticated rate limit)."
