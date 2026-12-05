@@ -1,5 +1,17 @@
 ---
 compose_stack_state: "present"
+# @var compose_stack_definition:example: >
+# compose_stack_definition:
+#   services:
+#     web:
+#       image: "docker.io/library/nginx:1.29"
+#       ports:
+#         - "8080:80"
+#       environment:
+#         SECRET: "${SECRET}"
+#       volumes:
+#         - "/opt/web/data:/usr/share/nginx/html:ro"
+# @end
 compose_stack_definition: {}
 compose_stack_template: ""
 compose_stack_archive: ""
@@ -8,7 +20,22 @@ compose_stack_file_name: "compose.yaml"
 compose_stack_owner: "root"
 compose_stack_group: "root"
 compose_stack_directories: []
+# @var compose_stack_env:example: >
+# compose_stack_env:
+#   SECRET: "{{ vault_web_secret }}"
+# @end
 compose_stack_env: {}
 compose_stack_description: "{{ compose_stack_name }} Docker Compose stack"
 compose_stack_pull: false
+# @var compose_stack_timers:example: >
+# compose_stack_timers:
+#   - name: "restart"
+#     on_calendar: "*-*-* 04:00:00"
+#     command: "/usr/bin/systemctl restart web.service"
+#   - name: "backup"
+#     description: "Dump the web data"
+#     on_calendar: "daily"
+#     command: "/usr/bin/tar -czf /var/backups/web.tar.gz /opt/web/data"
+#     persistent: false
+# @end
 compose_stack_timers: []

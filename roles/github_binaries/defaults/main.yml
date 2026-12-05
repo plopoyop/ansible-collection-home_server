@@ -1,4 +1,15 @@
 ---
+# @var github_binaries_list:example: >
+# github_binaries_list:
+#   # Two builds per architecture: the pattern picks one
+#   - repo: "zellij-org/zellij"
+#     version: "v0.46.1"
+#     asset_pattern: "no-web"
+#   # Binary named after the command, not the repository
+#   - repo: "BurntSushi/ripgrep"
+#     binary: "rg"
+#   - repo: "mikefarah/yq"
+# @end
 github_binaries_list: []
 github_binaries_install_dir: "/usr/local/bin"
 github_binaries_state_dir: "/var/lib/github_binaries"

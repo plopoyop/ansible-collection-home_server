@@ -49,6 +49,17 @@ Extra configuration files in /etc/mosquitto/conf.d (bridges, ACL, TLS listeners.
 mosquitto_config_files: []
 ```
 
+#### Example usage
+
+```YAML
+mosquitto_config_files:
+  - name: "bridge"
+    content: |
+      connection cloud
+      address mqtt.example.com:8883
+      topic sensors/# out 1
+```
+
 ### mosquitto_listeners
 
 Listeners. Without address, a listener binds every interface.
@@ -62,6 +73,16 @@ mosquitto_listeners:
   - port: 1883
     address: 127.0.0.1
     protocol: mqtt
+```
+
+#### Example usage
+
+```YAML
+mosquitto_listeners:
+  - port: 1883
+    address: "127.0.0.1"
+  - port: 9001
+    protocol: "websockets"
 ```
 
 ### mosquitto_log_dest

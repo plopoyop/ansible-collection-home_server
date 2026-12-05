@@ -4,7 +4,27 @@ monit_logfile: "/var/log/monit.log"
 monit_httpd_port: 2812
 monit_httpd_address: "localhost"
 monit_httpd_allow: ["localhost"]
+# @var monit_mailserver:example: >
+# monit_mailserver:
+#   host: "smtp.example.com"
+#   port: 587
+#   username: "monit@example.com"
+#   password: "{{ vault_monit_smtp_password }}"
+#   tls: true
+#   from: "monit@example.com"
+# @end
 monit_mailserver: {}
 monit_alerts: []
+# @var monit_checks:example: >
+# monit_checks:
+#   - name: "passwd"
+#     config: |
+#       check file passwd with path /etc/passwd
+#         if changed checksum then alert
+#   - name: "rootfs"
+#     config: |
+#       check filesystem rootfs with path /
+#         if space usage > 90% then alert
+# @end
 monit_checks: []
 monit_purge_checks: true

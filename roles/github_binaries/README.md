@@ -51,7 +51,7 @@ github_binaries_install_dir: /usr/local/bin
 
 ### github_binaries_list
 
-Binaries to install. Keys: repo (owner/name, required), version (release tag, default latest), binary (name in the archive and of the installed file, default the repository name), asset (exact asset name), asset_pattern and asset_exclude (regular expressions on the asset name), checksum (algorithm:hash, default the digest published by GitHub). E.g. [{repo: "zellij-org/zellij", version: "v0.46.1", asset_pattern: "no-web"}, {repo: "BurntSushi/ripgrep", binary: "rg"}].
+Binaries to install. Keys: repo (owner/name, required), version (release tag, default latest), binary (name in the archive and of the installed file, default the repository name), asset (exact asset name), asset_pattern and asset_exclude (regular expressions on the asset name), checksum (algorithm:hash, default the digest published by GitHub).
 
 **_Type:_** list<br />
 
@@ -59,6 +59,20 @@ Binaries to install. Keys: repo (owner/name, required), version (release tag, de
 
 ```YAML
 github_binaries_list: []
+```
+
+#### Example usage
+
+```YAML
+github_binaries_list:
+  # Two builds per architecture: the pattern picks one
+  - repo: "zellij-org/zellij"
+    version: "v0.46.1"
+    asset_pattern: "no-web"
+  # Binary named after the command, not the repository
+  - repo: "BurntSushi/ripgrep"
+    binary: "rg"
+  - repo: "mikefarah/yq"
 ```
 
 ### github_binaries_require_checksum

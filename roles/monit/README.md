@@ -51,6 +51,20 @@ Checks, one file each in /etc/monit/conf.d.
 monit_checks: []
 ```
 
+#### Example usage
+
+```YAML
+monit_checks:
+  - name: "passwd"
+    config: |
+      check file passwd with path /etc/passwd
+        if changed checksum then alert
+  - name: "rootfs"
+    config: |
+      check filesystem rootfs with path /
+        if space usage > 90% then alert
+```
+
 ### monit_daemon_interval
 
 Seconds between two check cycles.
@@ -121,6 +135,18 @@ SMTP server used for the alerts; empty: no mail server.
 
 ```YAML
 monit_mailserver: {}
+```
+
+#### Example usage
+
+```YAML
+monit_mailserver:
+  host: "smtp.example.com"
+  port: 587
+  username: "monit@example.com"
+  password: "{{ vault_monit_smtp_password }}"
+  tls: true
+  from: "monit@example.com"
 ```
 
 ### monit_purge_checks
