@@ -59,6 +59,21 @@ Compose file content (services, networks, volumes...). Exactly one of compose_st
 compose_stack_definition: {}
 ```
 
+#### Example usage
+
+```YAML
+compose_stack_definition:
+  services:
+    web:
+      image: "docker.io/library/nginx:1.29"
+      ports:
+        - "8080:80"
+      environment:
+        SECRET: "${SECRET}"
+      volumes:
+        - "/opt/web/data:/usr/share/nginx/html:ro"
+```
+
 ### compose_stack_description
 
 systemd unit description.
@@ -106,6 +121,13 @@ Variables written to .env (mode 0600, never shown in diffs) for ${VAR} interpola
 
 ```YAML
 compose_stack_env: {}
+```
+
+#### Example usage
+
+```YAML
+compose_stack_env:
+  SECRET: "{{ vault_web_secret }}"
 ```
 
 ### compose_stack_file_name
@@ -204,6 +226,20 @@ The timers of the stack no longer listed are removed.
 
 ```YAML
 compose_stack_timers: []
+```
+
+#### Example usage
+
+```YAML
+compose_stack_timers:
+  - name: "restart"
+    on_calendar: "*-*-* 04:00:00"
+    command: "/usr/bin/systemctl restart web.service"
+  - name: "backup"
+    description: "Dump the web data"
+    on_calendar: "daily"
+    command: "/usr/bin/tar -czf /var/backups/web.tar.gz /opt/web/data"
+    persistent: false
 ```
 
 ## Dependencies

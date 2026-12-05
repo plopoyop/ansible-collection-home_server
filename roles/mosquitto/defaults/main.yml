@@ -1,4 +1,11 @@
 ---
+# @var mosquitto_listeners:example: >
+# mosquitto_listeners:
+#   - port: 1883
+#     address: "127.0.0.1"
+#   - port: 9001
+#     protocol: "websockets"
+# @end
 mosquitto_listeners:
   - port: 1883
     address: "127.0.0.1"
@@ -7,5 +14,13 @@ mosquitto_allow_anonymous: true
 mosquitto_persistence: true
 mosquitto_persistence_location: "/var/lib/mosquitto/"
 mosquitto_log_dest: "file /var/log/mosquitto/mosquitto.log"
+# @var mosquitto_config_files:example: >
+# mosquitto_config_files:
+#   - name: "bridge"
+#     content: |
+#       connection cloud
+#       address mqtt.example.com:8883
+#       topic sensors/# out 1
+# @end
 mosquitto_config_files: []
 mosquitto_purge_config_files: true
