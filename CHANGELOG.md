@@ -8,6 +8,10 @@
 
 - feat\(github\_binaries\): add the github\_binaries role [\#16](https://github.com/plopoyop/ansible-collection-home_server/pull/16) ([plopoyop](https://github.com/plopoyop))
 
+## 🐛 Bug Fixes
+
+- test: run the molecule scenarios on Ubuntu 26.04 [\#17](https://github.com/plopoyop/ansible-collection-home_server/pull/17) ([plopoyop](https://github.com/plopoyop))
+
 ## ⚙️ Dependencies
 
 - fix\(ci\): update softprops/action-gh-release action \(v3.0.4 → v3.0.5\) [\#15](https://github.com/plopoyop/ansible-collection-home_server/pull/15) ([plopoyop](https://github.com/plopoyop))
