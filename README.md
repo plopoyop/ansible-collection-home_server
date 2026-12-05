@@ -37,7 +37,7 @@ Tooling is provided by [devbox](https://www.jetify.com/devbox) and
 devbox shell
 task prepare           # install the prek git hooks
 task lint              # yamllint + ansible-lint
-task test:role:<role>  # molecule tests of one role (Debian 12, Debian 13, Ubuntu 24.04, and 26.04 for github_binaries)
+task test:role:<role>  # molecule tests of one role (Debian 12, Debian 13, Ubuntu 24.04 and 26.04)
 task gen-doc:role:<role>
 ```
 

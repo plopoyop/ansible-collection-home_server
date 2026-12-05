@@ -1,5 +1,4 @@
 # {{ ansible_managed }}
-pid_file /run/mosquitto/mosquitto.pid
 
 {% for listener in mosquitto_listeners %}
 listener {{ listener.port }}{{ (' ' ~ listener.address) if listener.address | default('') else '' }}

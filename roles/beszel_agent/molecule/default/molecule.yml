@@ -26,6 +26,14 @@ platforms:
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
     privileged: true
     pre_build_image: true
+  - name: "beszel-agent-ubuntu2604"
+    image: "docker.io/geerlingguy/docker-ubuntu2604-ansible:latest"
+    command: ""
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    privileged: true
+    pre_build_image: true
 provisioner:
   name: ansible
   options:
