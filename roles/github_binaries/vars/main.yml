@@ -1,0 +1,10 @@
+---
+__github_binaries_arch_regex:
+  x86_64: "(?i)(^|[^a-z0-9])(x86_64|x86-64|amd64|x64)([^a-z0-9]|$)"
+  aarch64: "(?i)(^|[^a-z0-9])(aarch64|arm64)([^a-z0-9]|$)"
+  armv7l: "(?i)(^|[^a-z0-9])(armv7l?|armhf)([^a-z0-9]|$)"
+__github_binaries_os_regex: "(?i)linux"
+__github_binaries_archive_regex: "(?i)\\.(tar\\.gz|tgz|tar\\.xz|txz|tar\\.bz2|zip)$"
+__github_binaries_unsupported_regex: >-
+  (?i)\.(sha\d*|sha\d+sum|sum|md5|asc|sig|pem|crt|cert|sbom|spdx|json|txt|deb|rpm|apk|msi|exe|dmg|pkg|gz|xz|bz2|zst|7z|appimage|zsync)$
+__github_binaries_api_url: "https://api.github.com/repos"

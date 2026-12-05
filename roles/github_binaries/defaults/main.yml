@@ -1,0 +1,6 @@
+---
+github_binaries_list: []
+github_binaries_install_dir: "/usr/local/bin"
+github_binaries_state_dir: "/var/lib/github_binaries"
+github_binaries_require_checksum: true
+github_binaries_github_token: ""

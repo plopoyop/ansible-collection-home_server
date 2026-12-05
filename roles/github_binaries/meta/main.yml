@@ -1,0 +1,28 @@
+---
+galaxy_info:
+  namespace: "plopoyop"
+  role_name: "github_binaries"
+  description: "Install binaries from GitHub releases, picking the asset that fits the host"
+  author: "Clément Hubert"
+
+  issue_tracker_url: "https://github.com/plopoyop/ansible-collection-home_server/issues"
+
+  license: "MPL-2.0"
+
+  min_ansible_version: "2.19"
+
+  platforms:
+    - name: "Debian"
+      versions:
+        - "bookworm"
+        - "trixie"
+    - name: "Ubuntu"
+      versions:
+        - "noble"
+
+  galaxy_tags:
+    - "github"
+    - "binary"
+    - "homelab"
+
+dependencies: []
