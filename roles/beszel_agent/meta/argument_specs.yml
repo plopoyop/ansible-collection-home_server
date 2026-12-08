@@ -30,7 +30,14 @@ argument_specs:
       beszel_agent_extra_groups:
         type: "list"
         elements: "str"
-        description: "Groups added to the beszel user, e.g. docker for the container metrics, systemd-journal for the service logs, disk for S.M.A.R.T."
+        description: "Groups added to the beszel user, e.g. docker for the container metrics, systemd-journal for the service logs."
+      beszel_agent_smart:
+        type: "bool"
+        description: "Read the S.M.A.R.T. data of the disks: installs smartmontools, adds the beszel user to the disk group and grants beszel_agent_smart_capabilities to the agent. The disk group gives raw access to the block devices, close to root. Turning it off again keeps the group membership and the package."
+      beszel_agent_smart_capabilities:
+        type: "list"
+        elements: "str"
+        description: "Capabilities granted to the agent when beszel_agent_smart is true. CAP_SYS_RAWIO reads SATA disks. NVMe disks also need CAP_SYS_ADMIN (very broad) and a udev rule giving the NVMe controller devices (/dev/nvme[0-9]) to the disk group, not managed by the role."
       beszel_agent_env:
         type: "dict"
         description: "Other agent environment variables, e.g. EXTRA_FILESYSTEMS, NICS, SYSTEM_NAME."

@@ -5,6 +5,7 @@
   vars:
     beszel_agent_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINf/EcBrLNI+wTELS9GTbAPogG+ckHmganxfRWw2qNa/ molecule"
     beszel_agent_extra_groups: ["systemd-journal"]
+    beszel_agent_smart: true
     beszel_agent_env:
       SYSTEM_NAME: "molecule"
   tasks:
