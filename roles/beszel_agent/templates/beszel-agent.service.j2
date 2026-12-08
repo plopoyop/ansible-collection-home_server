@@ -11,6 +11,9 @@ User={{ __beszel_agent_user }}
 Restart=on-failure
 RestartSec=5
 StateDirectory=beszel-agent
+{% if beszel_agent_smart %}
+AmbientCapabilities={{ beszel_agent_smart_capabilities | join(' ') }}
+{% endif %}
 
 KeyringMode=private
 LockPersonality=yes

@@ -10,10 +10,18 @@
       on a supported architecture ({{ __beszel_agent_architectures | join(', ') }})
     quiet: true
 
+- name: "Install smartmontools"
+  ansible.builtin.apt:
+    name: "smartmontools"
+    state: "present"
+    update_cache: true
+    cache_valid_time: 3600
+  when: "beszel_agent_smart"
+
 - name: "Create the beszel user"
   ansible.builtin.user:
     name: "{{ __beszel_agent_user }}"
-    groups: "{{ beszel_agent_extra_groups }}"
+    groups: "{{ (beszel_agent_extra_groups + (['disk'] if beszel_agent_smart else [])) | unique }}"
     append: true
     system: true
     create_home: false

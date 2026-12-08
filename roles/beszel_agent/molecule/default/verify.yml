@@ -21,6 +21,21 @@
       register: "beszel_agent_groups"
       changed_when: false
 
+    - name: "Read the unit"
+      ansible.builtin.slurp:
+        src: "/etc/systemd/system/beszel-agent.service"
+      register: "beszel_agent_unit"
+
+    - name: "Read the smartctl version"
+      ansible.builtin.command: "smartctl --version"
+      register: "beszel_agent_smartctl"
+      changed_when: false
+
+    - name: "Read the ambient capabilities of the agent"
+      ansible.builtin.command: "grep CapAmb /proc/{{ beszel_agent_service.status.MainPID }}/status"
+      register: "beszel_agent_capamb"
+      changed_when: false
+
     - name: "Read the files"
       ansible.builtin.stat:
         path: "{{ item }}"
@@ -40,6 +55,11 @@
           - "not beszel_agent_service.changed"
           - "beszel_agent_version_output.stdout == 'beszel-agent 0.21.2'"
           - "'systemd-journal' in beszel_agent_groups.stdout.split()"
+          - "'disk' in beszel_agent_groups.stdout.split()"
+          - "'AmbientCapabilities=CAP_SYS_RAWIO' in (beszel_agent_unit.content | b64decode)"
+          - "beszel_agent_smartctl.rc == 0"
+          # CAP_SYS_RAWIO is bit 17
+          - "(beszel_agent_capamb.stdout.split()[1] | int(base=16)) // 131072 % 2 == 1"
           - "beszel_agent_files.results[0].stat.pw_name == 'root'"
           - "beszel_agent_files.results[1].stat.mode == '0640'"
           - "beszel_agent_files.results[1].stat.gr_name == 'beszel'"

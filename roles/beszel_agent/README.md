@@ -13,6 +13,8 @@ Install the Beszel monitoring agent from the GitHub releases
   - [beszel_agent_hub_url](#beszel_agent_hub_url)
   - [beszel_agent_key](#beszel_agent_key)
   - [beszel_agent_listen](#beszel_agent_listen)
+  - [beszel_agent_smart](#beszel_agent_smart)
+  - [beszel_agent_smart_capabilities](#beszel_agent_smart_capabilities)
   - [beszel_agent_token](#beszel_agent_token)
   - [beszel_agent_version](#beszel_agent_version)
 - [Dependencies](#dependencies)
@@ -53,7 +55,7 @@ beszel_agent_env: {}
 
 ### beszel_agent_extra_groups
 
-Groups added to the beszel user, e.g. docker for the container metrics, systemd-journal for the service logs, disk for S.M.A.R.T.
+Groups added to the beszel user, e.g. docker for the container metrics, systemd-journal for the service logs.
 
 **_Type:_** list<br />
 
@@ -110,6 +112,30 @@ Port or address the agent listens on for the hub (SSH). Empty with a hub URL and
 
 ```YAML
 beszel_agent_listen: '45876'
+```
+
+### beszel_agent_smart
+
+Read the S.M.A.R.T. data of the disks: installs smartmontools, adds the beszel user to the disk group and grants beszel_agent_smart_capabilities to the agent. The disk group gives raw access to the block devices, close to root. Turning it off again keeps the group membership and the package.
+
+**_Type:_** bool<br />
+
+#### Default value
+
+```YAML
+beszel_agent_smart: false
+```
+
+### beszel_agent_smart_capabilities
+
+Capabilities granted to the agent when beszel_agent_smart is true. CAP_SYS_RAWIO reads SATA disks. NVMe disks also need CAP_SYS_ADMIN (very broad) and a udev rule giving the NVMe controller devices (/dev/nvme[0-9]) to the disk group, not managed by the role.
+
+**_Type:_** list<br />
+
+#### Default value
+
+```YAML
+beszel_agent_smart_capabilities: [CAP_SYS_RAWIO]
 ```
 
 ### beszel_agent_token
