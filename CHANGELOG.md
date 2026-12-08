@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.0) (2026-12-08)
+
+[Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.3.0...0.4.0)
+
+## 🚀 New Features
+
+- feat\(beszel\_agent\): optional S.M.A.R.T. access for the agent [\#19](https://github.com/plopoyop/ansible-collection-home_server/pull/19) ([plopoyop](https://github.com/plopoyop))
+
 ## [0.3.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.3.0) (2026-12-05)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.2.1...0.3.0)
