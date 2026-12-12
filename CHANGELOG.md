@@ -11,6 +11,7 @@
 **Merged pull requests:**
 
 - feat\(deps\)!: Update devbox packages \(major\) [\#22](https://github.com/plopoyop/ansible-collection-home_server/pull/22) ([plopoyop](https://github.com/plopoyop))
+- feat\(deps\): update devbox packages [\#20](https://github.com/plopoyop/ansible-collection-home_server/pull/20) ([plopoyop](https://github.com/plopoyop))
 
 ## [0.4.0](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.0) (2026-12-08)
 
