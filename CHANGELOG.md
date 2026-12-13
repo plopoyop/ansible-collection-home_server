@@ -10,6 +10,7 @@
 
 **Merged pull requests:**
 
+- feat\(deps\): update python314packages.ansible \(15.0.0 → 15.1.0\) [\#24](https://github.com/plopoyop/ansible-collection-home_server/pull/24) ([plopoyop](https://github.com/plopoyop))
 - fix\(deps\): update ansible-lint \(26.11.0 → 26.11.1\) [\#23](https://github.com/plopoyop/ansible-collection-home_server/pull/23) ([plopoyop](https://github.com/plopoyop))
 - feat\(deps\)!: Update devbox packages \(major\) [\#22](https://github.com/plopoyop/ansible-collection-home_server/pull/22) ([plopoyop](https://github.com/plopoyop))
 - feat\(deps\): update devbox packages [\#20](https://github.com/plopoyop/ansible-collection-home_server/pull/20) ([plopoyop](https://github.com/plopoyop))
