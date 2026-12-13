@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.1) (2026-12-12)
+## [0.4.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.1) (2026-12-13)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.4.0...0.4.1)
 
@@ -10,6 +10,7 @@
 
 **Merged pull requests:**
 
+- fix\(deps\): update ansible-lint \(26.11.0 → 26.11.1\) [\#23](https://github.com/plopoyop/ansible-collection-home_server/pull/23) ([plopoyop](https://github.com/plopoyop))
 - feat\(deps\)!: Update devbox packages \(major\) [\#22](https://github.com/plopoyop/ansible-collection-home_server/pull/22) ([plopoyop](https://github.com/plopoyop))
 - feat\(deps\): update devbox packages [\#20](https://github.com/plopoyop/ansible-collection-home_server/pull/20) ([plopoyop](https://github.com/plopoyop))
 
