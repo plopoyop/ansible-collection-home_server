@@ -1,11 +1,12 @@
 # Changelog
 
-## [0.4.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.1) (2026-12-13)
+## [0.4.1](https://github.com/plopoyop/ansible-collection-home_server/tree/0.4.1) (2026-12-16)
 
 [Full Changelog](https://github.com/plopoyop/ansible-collection-home_server/compare/0.4.0...0.4.1)
 
 ## ⚙️ Dependencies
 
+- fix\(ci\): update softprops/action-gh-release action \(v3.0.5 → v3.0.6\) [\#25](https://github.com/plopoyop/ansible-collection-home_server/pull/25) ([plopoyop](https://github.com/plopoyop))
 - fix\(ci\): update renovatebot/github-action action \(v48.0.1 → v48.0.2\) [\#21](https://github.com/plopoyop/ansible-collection-home_server/pull/21) ([plopoyop](https://github.com/plopoyop))
 
 **Merged pull requests:**
