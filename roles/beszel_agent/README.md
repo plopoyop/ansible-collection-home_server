@@ -159,7 +159,7 @@ Agent version, the same as the hub.
 #### Default value
 
 ```YAML
-beszel_agent_version: 0.21.2
+beszel_agent_version: 0.22.0
 ```
 
 ## Dependencies

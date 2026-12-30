@@ -53,7 +53,7 @@
       ansible.builtin.assert:
         that:
           - "not beszel_agent_service.changed"
-          - "beszel_agent_version_output.stdout == 'beszel-agent 0.21.2'"
+          - "beszel_agent_version_output.stdout == 'beszel-agent 0.22.0'"
           - "'systemd-journal' in beszel_agent_groups.stdout.split()"
           - "'disk' in beszel_agent_groups.stdout.split()"
           - "'AmbientCapabilities=CAP_SYS_RAWIO' in (beszel_agent_unit.content | b64decode)"
